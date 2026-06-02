@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TraceGuard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 2l8 4v6c0 5-3.6 9.6-8 10-4.4-.4-8-5-8-10V6l8-4z" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M12 7v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M8.8 11.2l3.2-3.2 3.2 3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>TraceGuard</h1>
+          <p>Small business SOC console</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-view="overview">Overview</button>
+        <button class="nav-item" data-view="alerts">Alerts</button>
+        <button class="nav-item" data-view="incidents">Incidents</button>
+        <button class="nav-item" data-view="assets">Assets</button>
+        <button class="nav-item" data-view="users">Users</button>
+        <button class="nav-item" data-view="reports">Reports</button>
+      </nav>
+
+      <section class="sidebar-panel">
+        <div class="section-heading">
+          <span>Current posture</span>
+          <strong id="postureLabel">Elevated</strong>
+        </div>
+        <div class="posture-card">
+          <div class="posture-ring" id="postureRing">
+            <div class="posture-ring-inner">
+              <span id="riskScore">67</span>
+              <small>risk</small>
+            </div>
+          </div>
+          <div class="posture-copy">
+            <p id="postureSummary">Multiple account anomalies and one unresolved high-severity incident.</p>
+            <ul>
+              <li><span>Open incidents</span><strong id="openIncidents">4</strong></li>
+              <li><span>Critical alerts</span><strong id="criticalAlerts">2</strong></li>
+              <li><span>Protected users</span><strong id="protectedUsers">18</strong></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Live monitoring</p>
+          <h2>Security operations dashboard</h2>
+        </div>
+        <div class="topbar-actions">
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <input id="searchInput" type="search" placeholder="Search alerts, users, IPs">
+          </label>
+          <select id="severityFilter" aria-label="Filter by severity">
+            <option value="all">All severity</option>
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+          <div class="session-actions">
+            <button class="ghost-btn" id="signinBtn" type="button">Sign in</button>
+            <button class="ghost-btn hidden" id="logoutBtn" type="button">Sign out</button>
+          </div>
+          <span class="backend-status" id="backendStatus" aria-live="polite">Backend: checking...</span>
+          <button class="ghost-btn" id="refreshBtn" type="button">Refresh feed</button>
+        </div>
+      </header>
+
+      <section class="stats-grid" id="statsGrid">
+        <article class="stat-card">
+          <span>Risk score</span>
+          <strong id="statRisk">67</strong>
+          <small>Composite business risk</small>
+        </article>
+        <article class="stat-card">
+          <span>Active alerts</span>
+          <strong id="statAlerts">12</strong>
+          <small>Across all monitored assets</small>
+        </article>
+        <article class="stat-card">
+          <span>High priority</span>
+          <strong id="statHigh">4</strong>
+          <small>Needs response today</small>
+        </article>
+        <article class="stat-card">
+          <span>Mean time to review</span>
+          <strong id="statMTTR">14m</strong>
+          <small>Current analyst response pace</small>
+        </article>
+      </section>
+
+      <section class="content-grid" id="overviewPanel">
+        <article class="panel wide">
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">Alert volume</p>
+              <h3>Last 7 days</h3>
+            </div>
+            <div class="chart-legend">
+              <span><i class="dot critical"></i>Critical</span>
+              <span><i class="dot high"></i>High</span>
+              <span><i class="dot medium"></i>Medium</span>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <svg id="trendChart" viewBox="0 0 720 240" role="img" aria-label="Alert trend chart"></svg>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">Why it matters</p>
+              <h3>Current incident</h3>
+            </div>
+          </div>
+          <div class="incident-focus" id="focusPanel">
+            <span class="severity critical">Critical</span>
+            <h4>Admin login from new region</h4>
+            <p>This account has never signed in from this IP range before and changed password policy settings immediately after login.</p>
+          <div class="action-row">
+              <button class="action-btn danger" id="blockIpBtn">Block IP</button>
+              <button class="action-btn" id="resetPasswordBtn">Reset Password</button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <article class="panel table-panel" id="alertsPanel">
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">Security feed</p>
+              <h3>Recent alerts</h3>
+            </div>
+            <div class="pill-group">
+              <button class="pill active" data-status="all">All</button>
+              <button class="pill" data-status="open">Open</button>
+              <button class="pill" data-status="investigating">Investigating</button>
+              <button class="pill" data-status="resolved">Resolved</button>
+            </div>
+          </div>
+          <div class="table-shell">
+            <table>
+              <thead>
+                <tr>
+                  <th>Alert</th>
+                  <th>Asset</th>
+                  <th>Risk</th>
+                  <th>Status</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="alertsTable"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <aside class="panel detail-panel" id="incidentsPanel">
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">Incident detail</p>
+              <h3 id="detailTitle">Suspicious admin session</h3>
+            </div>
+            <span class="severity critical" id="detailSeverity">Critical</span>
+          </div>
+          <p class="detail-explainer" id="detailExplainer">Explainable alert context appears here when you select an event.</p>
+
+          <div class="detail-list">
+            <div><span>User</span><strong id="detailUser">admin@kiagoimports.com</strong></div>
+            <div><span>Source IP</span><strong id="detailIp">197.248.12.91</strong></div>
+            <div><span>Location</span><strong id="detailLocation">Unknown region</strong></div>
+            <div><span>Recommended action</span><strong id="detailAction">Freeze session and require MFA</strong></div>
+          </div>
+
+          <div class="timeline">
+            <div class="timeline-item">
+              <span>09:14</span>
+              <p>Three failed attempts against admin account.</p>
+            </div>
+            <div class="timeline-item">
+              <span>09:17</span>
+              <p>Login from new ASN detected.</p>
+            </div>
+            <div class="timeline-item">
+              <span>09:19</span>
+              <p>Password policy and invoice export accessed.</p>
+            </div>
+          </div>
+          <div class="detail-actions">
+            <button class="action-btn danger" id="resolveBtn" type="button">Mark resolved</button>
+            <button class="action-btn" id="investigateBtn" type="button">Set investigating</button>
+          </div>
+        </aside>
+      </section>
+
+      <section class="panel audit-panel" id="reportsPanel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Audit trail</p>
+            <h3>Recent activity</h3>
+          </div>
+          <span class="activity-count" id="activityCount">0 events</span>
+        </div>
+        <ul class="activity-feed" id="auditFeed">
+          <li class="activity-empty">Sign in to view login, response, and incident changes.</li>
+        </ul>
+      </section>
+
+      <section class="panel admin-panel" id="adminConsole" hidden>
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Admin console</p>
+            <h3>Sessions, logs, incidents, audits</h3>
+          </div>
+          <div class="pill-group admin-tabs" role="tablist" aria-label="Admin console tabs">
+            <button class="pill admin-tab active" type="button" data-admin-tab="sessions">Sessions</button>
+            <button class="pill admin-tab" type="button" data-admin-tab="logs">Logs</button>
+            <button class="pill admin-tab" type="button" data-admin-tab="incidents">Incidents</button>
+            <button class="pill admin-tab" type="button" data-admin-tab="audits">Audits</button>
+          </div>
+        </div>
+        <p class="detail-explainer" id="adminSummary">Sign in as admin to inspect backend activity from inside TraceGuard.</p>
+        <div class="admin-list" id="adminConsoleList">
+          <p class="activity-empty">Sign in as admin to inspect sessions, logs, incidents, and audits.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal" id="loginModal" aria-hidden="true">
+    <div class="modal-backdrop" id="loginBackdrop"></div>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+      <div class="panel-header">
+        <div>
+          <p class="panel-kicker">Protected access</p>
+          <h3 id="loginTitle">TraceGuard sign in</h3>
+        </div>
+        <button class="ghost-btn modal-close" id="closeLoginBtn" type="button">Close</button>
+      </div>
+      <p class="detail-explainer">Use a staff or admin account to unlock live incidents, audit logs, and response actions.</p>
+      <form class="login-form" id="loginForm">
+        <label>
+          <span>Email</span>
+          <input id="loginEmail" type="email" placeholder="admin@traceguard.local" required>
+        </label>
+        <label>
+          <span>Password</span>
+          <input id="loginPassword" type="password" placeholder="Password" required>
+        </label>
+        <button class="ghost-btn primary-btn" type="submit">Sign in</button>
+        <p id="loginFeedback" class="form-feedback" aria-live="polite"></p>
+      </form>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+{
+  "name": "traceguard",
+  "version": "1.0.0",
+  "description": "Lightweight SOC dashboard for small businesses",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "launch": "node server.js",
+    "desktop": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.1",
+    "mongodb": "^6.20.0"
+  },
+  "devDependencies": {
+    "electron": "^37.2.6",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.traceguard.app",
+    "productName": "TraceGuard",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "server.js",
+      "index.html",
+      "script.js",
+      "styles.css",
+      "README.md",
+      ".env.example",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "author": "",
+  "license": "ISC"
+}
