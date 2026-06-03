@@ -504,10 +504,10 @@ function renderChart() {
       const top = base - (mediumH + highH + criticalH);
       return `
         <g>
-          <rect x="${x}" y="${base - mediumH - highH - criticalH}" width="${barWidth}" height="${mediumH}" rx="8" fill="rgba(87,169,255,0.72)"></rect>
-          <rect x="${x}" y="${base - highH - criticalH}" width="${barWidth}" height="${highH}" rx="8" fill="rgba(240,180,77,0.82)"></rect>
-          <rect x="${x}" y="${top}" width="${barWidth}" height="${criticalH}" rx="8" fill="rgba(255,102,122,0.88)"></rect>
-          <text x="${x + barWidth / 2}" y="${height - 8}" text-anchor="middle" fill="rgba(141,153,170,0.95)" font-size="11" font-family="IBM Plex Mono, monospace">${d.label}</text>
+          <rect x="${x}" y="${base - mediumH - highH - criticalH}" width="${barWidth}" height="${mediumH}" rx="8" fill="rgba(145,240,138,0.74)"></rect>
+          <rect x="${x}" y="${base - highH - criticalH}" width="${barWidth}" height="${highH}" rx="8" fill="rgba(255,179,92,0.82)"></rect>
+          <rect x="${x}" y="${top}" width="${barWidth}" height="${criticalH}" rx="8" fill="rgba(245,138,42,0.9)"></rect>
+          <text x="${x + barWidth / 2}" y="${height - 8}" text-anchor="middle" fill="rgba(168,183,160,0.95)" font-size="11" font-family="IBM Plex Mono, monospace">${d.label}</text>
         </g>
       `;
     })
